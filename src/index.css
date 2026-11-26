@@ -1,0 +1,695 @@
+:root {
+  --primary-color: #174cfa;
+  --primary-hover: #0f3cd4;
+  --page-bg: #f3f4f6;
+  --text-main: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --card-radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #e8eef7;
+  color: var(--text-main);
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+/* 桌面端展示精致手机壳 + 右侧 API 流水调试面板；移动端全屏沉浸体验 */
+.app-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+}
+
+.phone-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  max-width: 100%;
+  height: min(844px, calc(100vh - 32px));
+  background: var(--page-bg);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16), 0 0 0 8px rgba(255, 255, 255, 0.72);
+  transform: translateZ(0);
+}
+
+.desktop-side-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100vw - 440px));
+  height: min(844px, calc(100vh - 32px));
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+@media (max-width: 960px) {
+  .desktop-side-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  html,
+  body,
+  #root {
+    background: var(--page-bg);
+  }
+  .app-stage {
+    padding: 0;
+    display: block;
+  }
+  .phone-frame {
+    width: 100%;
+    height: 100dvh;
+    max-width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* 通用顶部导航条 */
+.h5-topbar {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  z-index: 20;
+}
+
+.h5-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 72px;
+}
+
+.h5-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 6px;
+  border-radius: 8px;
+  color: #111827;
+  cursor: pointer;
+}
+
+.h5-icon-btn:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.h5-topbar-title {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.h5-topbar-right {
+  min-width: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sim-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: var(--primary-color);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.sim-pill-btn-dark {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
+
+/* 对齐 hygeia-dpcm-mini pages7/list 样式 (375px -> 1px = 2rpx) */
+.h5-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--page-bg);
+  position: relative;
+}
+
+.h5-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.h5-tabs {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 4px;
+  background: var(--page-bg);
+  overflow-x: auto;
+}
+
+.h5-tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: #1f2937;
+  line-height: 1.2;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.h5-tab-active {
+  background: #dbeafe;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.h5-card {
+  margin-top: 10px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.h5-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.tag-doing,
+.tone-blue {
+  background: #dbeafe;
+  color: var(--primary-color);
+}
+
+.tag-finished,
+.tone-green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.tag-invalid,
+.tone-red {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.tag-removed,
+.tone-gray {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.tone-orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.h5-footer-dock {
+  flex-shrink: 0;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--page-bg);
+}
+
+.h5-cta {
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--primary-color);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.h5-cta:disabled,
+.h5-cta-disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.h5-hint {
+  padding: 40px 16px;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+/* 弹层与 ConfirmSheet */
+.h5-sheet-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.h5-sheet-panel {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 16px 16px 0 0;
+  max-height: 82%;
+  display: flex;
+  flex-direction: column;
+  animation: sheetSlideUp 0.18s ease-out;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.confirm-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 24px 20px;
+}
+
+.confirm-title {
+  color: #1d2129;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.confirm-desc {
+  margin-top: 10px;
+  margin-bottom: 24px;
+  color: #86909c;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.confirm-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-btn-primary {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.confirm-btn-secondary {
+  margin-top: 12px;
+  background: #e8f2fe;
+  color: var(--primary-color);
+}
+
+.confirm-btn-loading {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* VoiceSurface 深色全屏面动画与样式 */
+.voice-root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.voice-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.voice-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+  filter: blur(26px);
+}
+
+.voice-bg-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.44);
+}
+
+.voice-navbar {
+  position: relative;
+  z-index: 3;
+  height: 48px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffffff;
+}
+
+.voice-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 8px 16px 0;
+}
+
+.voice-avatar-box {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-halo {
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  border: 5px solid transparent;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  transition: all 0.12s ease;
+}
+
+.voice-halo-thinking {
+  border-color: #ffffff;
+  animation: haloThink 1.6s ease-in-out infinite;
+}
+
+.voice-halo-speaking {
+  border-color: #ffffff;
+  animation: haloSpeak 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes haloThink {
+  0%,
+  100% {
+    box-shadow: 0 0 8px 4px rgba(255, 255, 255, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 14px 8px rgba(255, 255, 255, 0.95);
+  }
+}
+
+@keyframes haloSpeak {
+  0% {
+    box-shadow: 0 0 5px 2px rgba(255, 255, 255, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 12px 6px rgba(255, 255, 255, 0.78);
+  }
+}
+
+.speaking-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.75);
+  z-index: 1;
+  pointer-events: none;
+  animation: speakRingExpand 1.8s ease-out infinite;
+}
+
+.speaking-ring-b {
+  animation-delay: 0.9s;
+}
+
+@keyframes speakRingExpand {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+.thinking-bubble {
+  position: absolute;
+  top: -28px;
+  right: -46px;
+  width: 96px;
+  height: 68px;
+  z-index: 4;
+  pointer-events: none;
+  animation: floatBubble 1.8s ease-in-out infinite;
+}
+
+@keyframes floatBubble {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.98);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+.voice-status-box {
+  width: 100%;
+  min-height: 98px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.voice-subtitle-box {
+  width: 90%;
+  max-height: 112px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.52);
+  border-radius: 16px;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: center;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.wave-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  margin-bottom: 8px;
+}
+
+.wave-bar {
+  width: 4px;
+  height: 10px;
+  border-radius: 4px;
+  background: #ffffff;
+  animation: voiceWaveBar 1.1s ease-in-out infinite;
+}
+
+@keyframes voiceWaveBar {
+  0%,
+  100% {
+    height: 7px;
+  }
+  50% {
+    height: 26px;
+  }
+}
+
+.thinking-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 24px;
+  margin-bottom: 8px;
+}
+
+.thinking-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.3;
+  animation: voiceDotPulse 1.6s infinite;
+}
+
+@keyframes voiceDotPulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.idle-bars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 14px;
+  margin-bottom: 8px;
+}
+
+.idle-bar {
+  width: 3.5px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.voice-footer {
+  position: relative;
+  z-index: 2;
+  padding: 4px 24px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.voice-hold-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 999px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--primary-color);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.voice-hold-btn-pressed {
+  background: #0f3cd4;
+  box-shadow: 0 0 0 6px rgba(23, 76, 250, 0.32);
+}
+
+.voice-hold-btn:disabled {
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(243, 243, 243, 0.55);
+  cursor: not-allowed;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spinSlow 0.8s linear infinite;
+}
+
+/* 独立 Toast */
+.h5-toast {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  max-width: 82%;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.86);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  z-index: 999;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
