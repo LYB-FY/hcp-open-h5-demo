@@ -53,3 +53,4 @@ test('SSE 行内拼接 event:event_complete 与 error 事件处理', () => {
   const e2 = errParser.push('data:会话已结束\n\n', true);
   assert.equal(e1.error || e2.error, '会话已结束');
 });
+

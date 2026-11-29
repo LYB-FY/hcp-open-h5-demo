@@ -44,3 +44,4 @@ const server = http.createServer((req, res) => {
 server.listen(port, '127.0.0.1', () => {
   console.log(`[hcp-open-h5-demo] H5 + BFF server listening on http://127.0.0.1:${port}`);
 });
+

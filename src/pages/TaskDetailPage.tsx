@@ -358,3 +358,4 @@ const infoRowStyle: React.CSSProperties = {
   padding: '10px 0',
   borderBottom: '1px solid #f3f4f6',
 };
+

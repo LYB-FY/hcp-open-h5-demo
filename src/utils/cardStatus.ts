@@ -28,3 +28,4 @@ export function hcpCardMeta(task: HcpCardTask) {
 export function hcpCannotStartMessage(task: HcpCardTask): string {
   return `当前接口${hcpCardMeta(task).label}，不可新建对话`;
 }
+

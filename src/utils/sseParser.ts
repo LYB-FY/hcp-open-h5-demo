@@ -191,3 +191,4 @@ export async function consumePlainTextSse(
   callbacks.onComplete?.(fullText, historyId);
   return { text: fullText, historyId };
 }
+

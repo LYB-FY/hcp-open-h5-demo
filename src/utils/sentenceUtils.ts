@@ -60,3 +60,4 @@ export function splitSentences(rawText?: string, maxLen = 40): string[] {
 
   return result.filter((s) => s.length > 0);
 }
+

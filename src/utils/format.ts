@@ -64,3 +64,4 @@ export function buildIsoLocalNow(): string {
   const om = pad2(abs % 60);
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}${sign}${oh}:${om}`;
 }
+

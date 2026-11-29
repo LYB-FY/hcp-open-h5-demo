@@ -257,3 +257,4 @@ export function useSim() {
   if (!ctx) throw new Error('useSim must be used within SimProvider');
   return ctx;
 }
+

@@ -112,3 +112,4 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({
     </div>
   );
 };
+

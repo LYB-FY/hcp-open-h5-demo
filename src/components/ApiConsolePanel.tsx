@@ -639,3 +639,4 @@ const inputStyle: React.CSSProperties = {
   background: '#fff',
   outline: 'none',
 };
+
