@@ -4,9 +4,7 @@ import {
   getOpenRecord,
   getOpenTask,
   retryOpenScreening,
-  submitOpenChat,
 } from '@/api/openHcp';
-import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { MobileTopBar } from '@/components/MobileTopBar';
 import { DEFAULT_CONSENT_HTML, useSim } from '@/context/SimContext';
 import type { HcpOpenRecordVo, HcpOpenTaskVo } from '@/types/hcp';
@@ -41,9 +39,6 @@ export const DialogueDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [againBusy, setAgainBusy] = useState(false);
   const [retrying, setRetrying] = useState(false);
-  const [submitVisible, setSubmitVisible] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitDone, setSubmitDone] = useState(false);
   const pollTimerRef = useRef<number | undefined>(undefined);
 
   const phone = config?.doctorPhone || '';
@@ -162,43 +157,6 @@ export const DialogueDetailPage: React.FC = () => {
     }
   };
 
-  const handleAgain = async () => {
-    if (againBusy) return;
-    setAgainBusy(true);
-    try {
-      const snap =
-        snapshotId ||
-        (await ensureDoctorSynced({
-          channelId: task?.channelId,
-          inviteId,
-          includeConsent: true,
-        }));
-      const res = await createOrResumeOpenChat(inviteId, {
-        phone,
-        externalDoctorId,
-        externalBizId: `again_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        snapshotId: snap || undefined,
-        forceNew: true,
-        clientInfo: 'hcp-open-h5-demo',
-        consent: {
-          consentHtml: doctorDraft.consentHtml || DEFAULT_CONSENT_HTML,
-          consentTime: buildIsoLocalNow(),
-          consentFileName: doctorDraft.consentFileName || '三方对接知情同意书_v1.html',
-          externalVersion: doctorDraft.externalVersion || 'ext-v1.0',
-        },
-      });
-      if (!res?.chatId) throw new Error('未返回对话 ID');
-      navigate(`/task/${encodeURIComponent(inviteId)}/chat/${encodeURIComponent(res.chatId)}`, {
-        replace: true,
-      });
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : '开启新对话失败');
-    } finally {
-      setAgainBusy(false);
-      void refreshLogs();
-    }
-  };
-
   const handleRetryScreening = async () => {
     if (retrying) return;
     setRetrying(true);
@@ -209,22 +167,6 @@ export const DialogueDetailPage: React.FC = () => {
       showToast(err instanceof Error ? err.message : '重试初筛失败');
     } finally {
       setRetrying(false);
-      void refreshLogs();
-    }
-  };
-
-  const handleConfirmSubmit = async () => {
-    setSubmitting(true);
-    try {
-      const nextRec = await submitOpenChat(inviteId, chatId, { phone, externalDoctorId });
-      setRecord(nextRec);
-      setSubmitDone(true);
-    } catch (err) {
-      setSubmitVisible(false);
-      showToast(err instanceof Error ? err.message : '提交失败');
-      void loadRecordOnly();
-    } finally {
-      setSubmitting(false);
       void refreshLogs();
     }
   };
@@ -279,33 +221,6 @@ export const DialogueDetailPage: React.FC = () => {
         >
           {retrying ? '请稍候…' : '重试初筛'}
         </button>
-      );
-    }
-
-    if (status === 'pending_submit' && canTalk) {
-      return (
-        <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-          <button
-            type="button"
-            disabled={againBusy}
-            className="confirm-btn confirm-btn-secondary"
-            style={{ marginTop: 0, flex: 1 }}
-            onClick={() => void handleAgain()}
-          >
-            {againBusy ? '开启中…' : '再练一次'}
-          </button>
-          <button
-            type="button"
-            className="confirm-btn confirm-btn-primary"
-            style={{ flex: 1 }}
-            onClick={() => {
-              setSubmitDone(false);
-              setSubmitVisible(true);
-            }}
-          >
-            提交对话
-          </button>
-        </div>
       );
     }
 
@@ -424,29 +339,6 @@ export const DialogueDetailPage: React.FC = () => {
       </div>
 
       {status ? <div className="h5-footer-dock">{renderActions()}</div> : null}
-
-      <ConfirmSheet
-        visible={submitVisible}
-        title={submitDone ? '提交成功' : '确认提交对话？'}
-        desc={
-          submitDone
-            ? '本次对话已成功提交，将进入后续清洗与质控审核。'
-            : '提交后将进入采集记录，暂不可继续编辑。'
-        }
-        confirmText={submitDone ? '完成' : '确认提交'}
-        loadingText="提交中…"
-        cancelText={submitDone ? undefined : '取消'}
-        loading={submitting}
-        onConfirm={
-          submitDone
-            ? () => {
-                setSubmitVisible(false);
-                goHistory();
-              }
-            : () => void handleConfirmSubmit()
-        }
-        onCancel={() => setSubmitVisible(false)}
-      />
     </div>
   );
 };
